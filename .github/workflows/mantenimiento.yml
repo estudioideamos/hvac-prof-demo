@@ -1,0 +1,25 @@
+name: Mantenimiento preventivo
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "6 10 * * 2"
+  pull_request:
+    paths:
+      - "**/*.html"
+      - "**/*.php"
+      - "**/package*.json"
+      - ".github/workflows/mantenimiento.yml"
+permissions:
+  contents: read
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validar sintaxis PHP
+        run: git ls-files -z '*.php' | xargs -0 -r -n1 php -l
+      - name: Revisar dependencias directas y transitivas
+        run: npm audit --ignore-scripts --audit-level=moderate
